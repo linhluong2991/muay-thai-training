@@ -4,12 +4,17 @@ Voice clips come from macOS `say`; bells and clacks are synthesised here. Each c
 is trimmed of silence, peak-normalised, and saved as small AAC .m4a files:
 
     audio/voice/one.m4a ... six.m4a, round-one.m4a ... round-five.m4a, rest.m4a, done.m4a
+    audio/voice/teep.m4a, knee.m4a, switch-knee.m4a, kick.m4a, fake-teep.m4a, grab.m4a
     audio/voice/combo-1-2-5-2.m4a ...  one file per combo, spoken as one phrase
+    audio/voice/combo-fake-teep-kick.m4a  (spaces in a combo become "-" in the file name)
     audio/voice/combos.json            the list of combo files (the site reads it)
     audio/sfx/bell.m4a, bell-end.m4a, clack.m4a, silence.m4a
 
-Combos come from the Combos table in techniques.md and from combos.md, so run this
-again whenever either file gets a new combo.
+Combos come from the Combos table in techniques.md and from every table in combos.md,
+so run this again whenever either file gets a new combo. A combo code is its strikes
+joined by "-" ("1-2", "teep-1-2-knee", "fake teep-kick"); the parsing rules match the
+site's (app.js: tableCode, myCombo). combos.md's Call column, if there is one, is what
+the voice says; otherwise it's built from the code ("one, two, knee").
 
 Usage:  python3 audio/make_audio.py [voice]     (default voice: Samantha)
 Needs:  macOS `say` and `afconvert`, Python 3 with numpy.
@@ -32,8 +37,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
+# Strike words in a combo code -> the word clip's file name (spoken as the word itself).
+STRIKE_CLIPS = {"teep": "teep", "knee": "knee", "switch knee": "switch-knee", "kick": "kick", "fake teep": "fake-teep", "grab": "grab"}
+
 VOICE_CLIPS = {
     **{w: w for w in ["one", "two", "three", "four", "five", "six"]},
+    **{clip: word for word, clip in STRIKE_CLIPS.items()},
     **{f"round-{w}": f"Round {w}." for w in ["one", "two", "three", "four", "five"]},
     "rest": "Rest.",
     "done": "Done.",
@@ -98,18 +107,100 @@ def make_voice():
 
 def combo_code(cell):
     """'1-2 (jab-cross)' -> '1-2' (same rule as the site)."""
-    m = re.match(r"^\s*(\d(?:\s*-\s*\d)*)(?!\d)", re.sub(r"[*_`]", "", cell))
+    m = re.match(r"^\s*(\d(?:\s*-\s*\d)*)(?!\d)", strip_md(cell))
     return re.sub(r"\s+", "", m.group(1)) if m else ""
 
 
-def table_first_column(lines):
-    rows = [l for l in lines if l.strip().startswith("|")]
-    return [r.strip().strip("|").split("|")[0].strip() for r in rows[2:]]  # skip header + separator
+def strip_md(s):
+    return re.sub(r"\*\*|__|\*|_|`", "", s or "").strip()
+
+
+def tokens_of(code):
+    return [t.strip() for t in code.split("-") if t.strip()]
+
+
+def is_token(t):
+    return bool(re.fullmatch(r"\d", t)) or t in STRIKE_CLIPS
+
+
+def slug(code):
+    return re.sub(r"\s+", "-", code)
+
+
+def spoken(code):
+    return ", ".join(NUM_WORDS[int(t)] if t.isdigit() else t for t in tokens_of(code))
+
+
+def table_code(cell):
+    """combos.md cell -> code: '1-2' -> '1-2', 'Fake teep - kick' -> 'fake teep-kick'."""
+    tokens = tokens_of(re.sub(r"\s+", " ", strip_md(cell).lower()))
+    return "-".join(tokens) if tokens and all(is_token(t) for t in tokens) else combo_code(cell)
+
+
+def strike_word(part):
+    p = re.sub(r"\s+", " ", part).strip()
+    rules = [
+        (r"fake teep", "fake teep"),
+        (r"switch knee", "switch knee"),
+        (r"(?:(?:lead|left|front) )?teep", "teep"),
+        (r"(?:(?:rear|right|straight) )*knee", "knee"),
+        (r"(?:(?:rear|right) )?(?:(?:body|head|low|middle) )?(?:round(?:house)? )?kick", "kick"),
+        (r"(?:neck )?grab", "grab"),
+    ]
+    for rx, word in rules:
+        if re.fullmatch(rx, p):
+            return word
+    return None
+
+
+def my_combo(name):
+    """Coach combo -> code: '1-2 + right knee' -> '1-2-knee', 'Cross + right kick (2 + right kick)' -> '2-kick'.
+    A part with no call word (check, step back, dip...) -> only the leading punch numbers, as before."""
+    s = strip_md(name).lower()
+    m = re.search(r"\(([^)]*)\)", s)
+    paren = m.group(1).strip() if m else ""
+    main = re.sub(r"\([^)]*\)", " ", s).strip()
+    src = paren if not re.match(r"\d", main) and re.match(r"\d", paren) else main
+    tokens = []
+    for part in [p.strip() for p in src.split("+")]:
+        nums = re.fullmatch(r"(\d(?:\s*-\s*\d)*)(?:\s+to the (?:body|head))?", part)
+        word = None if nums else strike_word(part)
+        if nums:
+            tokens += re.sub(r"\s+", "", nums.group(1)).split("-")
+        elif word:
+            tokens.append(word)
+        else:
+            return combo_code(name)
+    return "-".join(tokens)
+
+
+def tables(lines):
+    """Each markdown table as (header cells, body rows of cells)."""
+    out, cur = [], None
+    for l in lines:
+        if l.strip().startswith("|"):
+            if cur is None:
+                cur = []
+                out.append(cur)
+            cur.append([c.strip() for c in l.strip().strip("|").split("|")])
+        else:
+            cur = None
+    result = []
+    for t in out:
+        head = [strip_md(h).lower() for h in t[0]]
+        body = [r for r in t[1:] if not all(re.fullmatch(r":?-+:?", c) for c in r)]
+        result.append((head, body))
+    return result
+
+
+def col(head, rx):
+    return next((i for i, h in enumerate(head) if re.search(rx, h)), -1)
 
 
 def all_combos():
-    """Combos table in techniques.md + every row of combos.md, deduplicated."""
-    codes = []
+    """Combos table in techniques.md + every table in combos.md, deduplicated.
+    Returns [(code, what the voice says)]."""
+    found = []
     tech = open(os.path.join(ROOT, "techniques.md"), encoding="utf-8").read().split("\n")
     section = []
     for line in tech:
@@ -120,31 +211,38 @@ def all_combos():
         elif section:
             section.append(line)
     if section and re.match(r"##\s+combo", section[0], re.I):
-        codes += [combo_code(c) for c in table_first_column(section)]
+        for head, rows in tables(section):
+            i = max(0, col(head, r"combo|technique|name"))
+            found += [(my_combo(r[i]), "") for r in rows if len(r) > i]
     path = os.path.join(ROOT, "combos.md")
     if os.path.exists(path):
-        codes += [combo_code(c) for c in table_first_column(open(path, encoding="utf-8").read().split("\n"))]
-    seen, out = set(), []
-    for c in codes:
-        if c and c not in seen and all(int(n) < len(NUM_WORDS) for n in c.split("-")):
-            seen.add(c)
-            out.append(c)
-    return out
+        for head, rows in tables(open(path, encoding="utf-8").read().split("\n")):
+            i, ic = max(0, col(head, r"combo")), col(head, r"call")
+            found += [(table_code(r[i]), strip_md(r[ic]) if 0 <= ic < len(r) else "") for r in rows if len(r) > i]
+    calls = {}
+    for code, call in found:
+        if not code or not all(is_token(t) for t in tokens_of(code)):
+            continue
+        if code not in calls or (call and not calls[code][1]):
+            calls[code] = (code, call or spoken(code))
+    return list(calls.values())
 
 
 def make_combos():
-    """One file per combo, spoken as one phrase ("one, two, five, two")."""
+    """One file per combo, spoken as one phrase ("one, two, five, two", "teep, one, two, knee")."""
     out_dir = os.path.join(HERE, "voice")
-    codes = all_combos()
-    for code in codes:
-        say_clip(", ".join(NUM_WORDS[int(n)] for n in code.split("-")), os.path.join(out_dir, f"combo-{code}.m4a"))
+    combos = all_combos()
+    for code, call in combos:
+        say_clip(call, os.path.join(out_dir, f"combo-{slug(code)}.m4a"))
+    keep = {slug(code) for code, _ in combos}
     for f in os.listdir(out_dir):  # drop combos that are no longer in either file
-        if f.startswith("combo-") and f.endswith(".m4a") and f[6:-4] not in codes:
+        if f.startswith("combo-") and f.endswith(".m4a") and f[6:-4] not in keep:
             os.remove(os.path.join(out_dir, f))
+    codes = [code for code, _ in combos]
     with open(os.path.join(out_dir, "combos.json"), "w", encoding="utf-8") as f:
         json.dump({"voice": VOICE, "rateWpm": RATE_WPM, "combos": codes}, f, indent=2)
         f.write("\n")
-    return codes
+    return combos
 
 
 def bell_strike(dur=1.7):
@@ -200,4 +298,5 @@ if __name__ == "__main__":
     combos = make_combos()
     make_sfx()
     print(f"Made {len(VOICE_CLIPS)} voice clips and {len(combos)} combo files ({VOICE}, {RATE_WPM} wpm), plus 3 sound effects and silence.")
-    print("Combos:", " ".join(combos))
+    for code, call in combos:
+        print(f"  combo-{slug(code)}.m4a  \"{call}\"")

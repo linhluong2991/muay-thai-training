@@ -2160,16 +2160,19 @@ body.caller-live .tabbar { display: none; }
 
 .live-combo {
   --len: 3;
-  /* As big as the combo allows: "1-2" huge, "1-6-3-2" still fits at 360px */
-  font-size: min(170px, calc((min(100vw, 480px) - 48px) / (var(--len) * 0.62)));
+  --cap: 170px;
+  /* As big as the combo allows: "1-2" huge, "1-6-3-2" still fits at 360px.
+     Calls longer than 7 characters ("teep 1-2 knee") go on two lines, sized by the longer line. */
+  font-size: min(var(--cap), calc((min(100vw, 480px) - 48px) / (var(--len) * 0.62)));
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--lime);
-  white-space: nowrap;
+  white-space: pre;
   font-variant-numeric: tabular-nums;
 }
 
+.live-combo.two-lines { --cap: 120px; line-height: 0.98; }
 .live-combo.pop { animation: combo-pop 260ms var(--ease) both; }
 
 @keyframes combo-pop {

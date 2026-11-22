@@ -1519,46 +1519,153 @@
   }
 
   // ---------- Combo caller ----------
-  // A voice calls punch combos as numbers while Linh shadowboxes, in rounds with rests.
+  // A voice calls combos while Linh shadowboxes, in rounds with rests: punches as numbers
+  // ("one, two"), leg strikes as words ("teep", "knee", "kick").
   // Pool: "My combos" (Combos table in techniques.md) + "All basics" (combos.md).
 
   const PUNCHES = { 1: 'jab', 2: 'cross', 3: 'lead hook', 4: 'rear hook', 5: 'lead uppercut', 6: 'rear uppercut' };
   const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  // Words in a combo code. weight = how many punches it counts as in the pace gap.
+  const STRIKE_WORDS = {
+    teep: { name: 'lead teep', clip: 'teep', weight: 2 },
+    knee: { name: 'rear knee', clip: 'knee', weight: 2 },
+    'switch knee': { name: 'switch knee', clip: 'switch-knee', weight: 2 },
+    kick: { name: 'rear kick', clip: 'kick', weight: 2 },
+    'fake teep': { name: 'fake teep', clip: 'fake-teep', weight: 1 },
+    grab: { name: 'neck grab', clip: 'grab', weight: 1 },
+  };
   const PACES = { slow: { label: 'Slow', ms: 5000 }, medium: { label: 'Medium', ms: 3500 }, fast: { label: 'Fast', ms: 2500 } };
   const FIRST_CALL_GAP_MS = 1500; // the first combo of a round: this long after "Round N" has ended
   const WARN_MS = 10000; // two clacks 10 seconds before the round ends
+  const ONE_LINE_MAX = 7; // longer calls go on two lines in the big type ("1-6-3-2" is 7)
 
   // "1-2 (jab-cross)" -> "1-2"
   const comboCode = (s) => {
     const m = String(s || '').match(/^\s*(\d(?:\s*-\s*\d)*)(?!\d)/);
     return m ? m[1].replace(/\s+/g, '') : '';
   };
-  const comboNumbers = (code) => code.split('-').map(Number);
-  const punchNames = (code) => comboNumbers(code).map((n) => PUNCHES[n] || String(n)).join(', ');
-  const spokenCombo = (code) => comboNumbers(code).map((n) => NUM_WORDS[n] || String(n)).join(', ');
+  // A combo code is its strikes joined by "-": "1-2", "teep-1-2-knee", "fake teep-kick".
+  const comboTokens = (code) => code.split('-').map((t) => t.trim()).filter(Boolean);
+  const isPunch = (t) => /^\d$/.test(t);
+  const isToken = (t) => isPunch(t) || Object.prototype.hasOwnProperty.call(STRIKE_WORDS, t);
+  const tokenName = (t) => (isPunch(t) ? PUNCHES[t] || t : STRIKE_WORDS[t] ? STRIKE_WORDS[t].name : t);
+  const tokenWord = (t) => (isPunch(t) ? NUM_WORDS[+t] || t : t);
+  const tokenClip = (t) => (isPunch(t) ? NUM_WORDS[+t] : STRIKE_WORDS[t] ? STRIKE_WORDS[t].clip : '');
+  const comboSlug = (code) => code.replace(/\s+/g, '-'); // file name: combo-fake-teep-kick.m4a
+  const punchNames = (code) => comboTokens(code).map(tokenName).join(', ');
+  const spokenCombo = (code) => comboTokens(code).map(tokenWord).join(', ');
+  const comboWeight = (code) => comboTokens(code).reduce((n, t) => n + (STRIKE_WORDS[t] ? STRIKE_WORDS[t].weight : 1), 0);
 
-  function parseCombos(raw) {
-    const { head, rows } = parseTable(clean(raw).split('\n'));
-    if (!head.length) return [];
-    const iCombo = Math.max(0, colIndex(head, /combo/));
-    const iPunches = colIndex(head, /punch/);
-    const iRange = colIndex(head, /range/);
-    return rows
-      .map((r) => ({ code: comboCode(stripMd(r[iCombo])), punches: iPunches >= 0 ? stripMd(r[iPunches]) : '', range: iRange >= 0 ? stripMd(r[iRange]) : '' }))
-      .filter((c) => c.code);
+  // How a combo reads on screen: punches stay together as one burst, words apart.
+  // "teep-1-2-knee" -> ["teep", "1-2", "knee"]
+  function comboGroups(code) {
+    const groups = [];
+    let run = [];
+    for (const t of comboTokens(code)) {
+      if (isPunch(t)) { run.push(t); continue; }
+      if (run.length) { groups.push(run.join('-')); run = []; }
+      groups.push(t);
+    }
+    if (run.length) groups.push(run.join('-'));
+    return groups;
+  }
+  const comboLabel = (code) => comboGroups(code).join(' ');
+  // Width of a line in digit widths, for the big type's size: letters and spaces are narrower.
+  const typeWidth = (line) => [...line].reduce((w, ch) => w + (/[a-z ]/.test(ch) ? 0.88 : 1), 0);
+
+  // Big type: one line up to ONE_LINE_MAX characters, else two lines split between
+  // groups (never inside "switch knee"), as even as possible.
+  function comboLines(code) {
+    const g = comboGroups(code);
+    const one = g.join(' ');
+    if (one.length <= ONE_LINE_MAX || g.length < 2) return [one];
+    let best = null;
+    for (let i = 1; i < g.length; i++) {
+      const lines = [g.slice(0, i).join(' '), g.slice(i).join(' ')];
+      const w = Math.max(...lines.map((l) => l.length));
+      if (!best || w < best.w) best = { w, lines };
+    }
+    return best.lines;
   }
 
-  // Union of my combos and the basics, deduplicated by the number string.
+  // Combos.md cell -> code: "1-2" -> "1-2", "Fake teep - kick" -> "fake teep-kick".
+  function tableCode(cell) {
+    const tokens = comboTokens(stripMd(cell).toLowerCase().replace(/\s+/g, ' '));
+    return tokens.length && tokens.every(isToken) ? tokens.join('-') : comboCode(stripMd(cell));
+  }
+
+  // One part of a coach combo in techniques.md -> a strike word, or null.
+  function strikeWord(part) {
+    const p = part.replace(/\s+/g, ' ').trim();
+    if (/^fake teep$/.test(p)) return 'fake teep';
+    if (/^switch knee$/.test(p)) return 'switch knee';
+    if (/^(?:(?:lead|left|front) )?teep$/.test(p)) return 'teep';
+    if (/^(?:(?:rear|right|straight) )*knee$/.test(p)) return 'knee';
+    if (/^(?:(?:rear|right) )?(?:(?:body|head|low|middle) )?(?:round(?:house)? )?kick$/.test(p)) return 'kick';
+    if (/^(?:neck )?grab$/.test(p)) return 'grab';
+    return null;
+  }
+
+  // A coach combo -> { code, strikes }. "1-2 + right knee" -> "1-2-knee";
+  // "Cross + right kick (2 + right kick)" -> "2-kick". If a part has no call word
+  // (a check, a step back, a dip...), only the leading punch numbers are called, as before.
+  function myCombo(name) {
+    const s = stripMd(name).toLowerCase();
+    const paren = ((s.match(/\(([^)]*)\)/) || [])[1] || '').trim();
+    const main = s.replace(/\([^)]*\)/g, ' ').trim();
+    const src = !/^\d/.test(main) && /^\d/.test(paren) ? paren : main;
+    const tokens = [];
+    const names = [];
+    for (const part of src.split('+').map((p) => p.trim())) {
+      const nums = part.match(/^(\d(?:\s*-\s*\d)*)(?:\s+to the (?:body|head))?$/);
+      const word = nums ? null : strikeWord(part);
+      if (nums) {
+        const n = nums[1].replace(/\s+/g, '').split('-');
+        tokens.push(...n);
+        names.push(...n.map(tokenName));
+      } else if (word) {
+        tokens.push(word);
+        names.push(part.replace(/\s+/g, ' '));
+      } else {
+        const code = comboCode(name);
+        return code ? { code, strikes: punchNames(code) } : null;
+      }
+    }
+    return tokens.length ? { code: tokens.join('-'), strikes: names.join(', ') } : null;
+  }
+
+  // combos.md has one table per kind (punch basics; teep and knee combos), each read by header.
+  function parseCombos(raw) {
+    const blocks = [];
+    let cur = null;
+    for (const l of clean(raw).split('\n')) {
+      if (/^\s*\|/.test(l)) { if (!cur) blocks.push((cur = [])); cur.push(l); } else cur = null;
+    }
+    return blocks.flatMap((lines) => {
+      const { head, rows } = parseTable(lines);
+      if (!head.length) return [];
+      const iCombo = Math.max(0, colIndex(head, /combo/));
+      const iStrikes = colIndex(head, /punch|strike/);
+      const iCall = colIndex(head, /call/);
+      const iRange = colIndex(head, /range/);
+      const get = (r, i) => (i >= 0 ? stripMd(r[i]) : '');
+      return rows
+        .map((r) => ({ code: tableCode(r[iCombo]), punches: get(r, iStrikes), call: get(r, iCall), range: get(r, iRange) }))
+        .filter((c) => c.code);
+    });
+  }
+
+  // Union of my combos and the basics, deduplicated by the code.
   function buildComboPool(basics) {
     const pool = new Map();
     for (const t of state.techniques.filter((x) => x.cat.key === 'combos')) {
-      const code = comboCode(t.name);
-      if (code && !pool.has(code)) pool.set(code, { code, punches: punchNames(code), range: '', mine: true, basic: false });
+      const m = myCombo(t.name);
+      if (m && !pool.has(m.code)) pool.set(m.code, { code: m.code, punches: m.strikes, call: spokenCombo(m.code), range: '', mine: true, basic: false });
     }
     for (const b of basics) {
       const c = pool.get(b.code);
-      if (c) Object.assign(c, { basic: true, punches: b.punches || c.punches, range: b.range });
-      else pool.set(b.code, { code: b.code, punches: b.punches || punchNames(b.code), range: b.range, mine: false, basic: true });
+      if (c) Object.assign(c, { basic: true, punches: b.punches || c.punches, call: b.call || c.call, range: b.range });
+      else pool.set(b.code, { code: b.code, punches: b.punches || punchNames(b.code), call: b.call || spokenCombo(b.code), range: b.range, mine: false, basic: true });
     }
     return [...pool.values()];
   }
@@ -1591,7 +1698,8 @@
 
   const listedCombos = (set) => state.combos.filter((c) => (set.set === 'mine' ? c.mine : true));
   const activeCombos = (set) => listedCombos(set).filter((c) => !set.off.includes(c.code));
-  const gapFor = (code, base) => base + 600 * Math.max(0, comboNumbers(code).length - 2);
+  // A teep, knee or kick counts as 2 punches (a fake teep or grab as 1).
+  const gapFor = (code, base) => base + 600 * Math.max(0, comboWeight(code) - 2);
 
   // Engine state. One 100ms interval drives everything, measured with performance.now(),
   // so pausing freezes the round clock and the calls together.
@@ -1606,7 +1714,7 @@
   // Used only when Web Audio (below) isn't available or a buffer failed to decode; it
   // falls back to speechSynthesis in turn. Clips are made on a Mac with
   // audio/make_audio.py (voice: macOS "Samantha", 220 words per minute).
-  const VOICE_CLIPS = ['one', 'two', 'three', 'four', 'five', 'six', 'round-one', 'round-two', 'round-three', 'round-four', 'round-five', 'rest', 'done'];
+  const VOICE_CLIPS = ['one', 'two', 'three', 'four', 'five', 'six', 'teep', 'knee', 'switch-knee', 'kick', 'fake-teep', 'grab', 'round-one', 'round-two', 'round-three', 'round-four', 'round-five', 'rest', 'done'];
   const SFX_CLIPS = ['bell', 'bell-end', 'clack'];
   const CLIP_GAP_MS = 80; // between chained numbers: "one" - "two" - "three"
   const ROUND_LINE_DELAY_MS = 450; // "Round one" just after the start bell
@@ -1627,7 +1735,7 @@
   // Inside the Start tap: load every clip and touch it once, so iPhone lets the page
   // play it later without another tap.
   function unlockClips() {
-    [...VOICE_CLIPS, ...SFX_CLIPS, ...[...wa.comboFiles].map((c) => `combo-${c}`)].forEach((name) => {
+    [...VOICE_CLIPS, ...SFX_CLIPS, ...[...wa.comboFiles].map((c) => `combo-${comboSlug(c)}`)].forEach((name) => {
       const c = clip(name);
       if (c.unlocked || c.active) return;
       try {
@@ -1673,9 +1781,9 @@
   function stopVoice() {
     stopWaVoice();
     caller.seq++; // any running chain stops at its next step
-    VOICE_CLIPS.forEach((name) => {
+    Object.keys(clips).filter((name) => !SFX_CLIPS.includes(name)).forEach((name) => {
       const c = clips[name];
-      if (c && c.active) { c.active = false; c.el.pause(); c.el.currentTime = 0; }
+      if (c.active) { c.active = false; c.el.pause(); c.el.currentTime = 0; }
     });
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   }
@@ -1759,7 +1867,7 @@
     } catch (e) { c.active = false; /* the screen keeps working without bells */ }
   }
 
-  const numberClips = (code) => comboNumbers(code).map((n) => NUM_WORDS[n]).filter((w) => VOICE_CLIPS.includes(w));
+  const wordClips = (code) => comboTokens(code).map(tokenClip).filter((w) => VOICE_CLIPS.includes(w));
   const roundClip = (n) => (VOICE_CLIPS.includes(`round-${NUM_WORDS[n]}`) ? [`round-${NUM_WORDS[n]}`] : []);
 
   // Run a line a moment later, unless the session was stopped or paused in between.
@@ -1806,7 +1914,7 @@
       .catch(() => ({}))
       .then((m) => {
         (Array.isArray(m.combos) ? m.combos : []).forEach((c) => wa.comboFiles.add(c));
-        const names = [...VOICE_CLIPS, ...SFX_CLIPS, ...[...wa.comboFiles].map((c) => `combo-${c}`)];
+        const names = [...VOICE_CLIPS, ...SFX_CLIPS, ...[...wa.comboFiles].map((c) => `combo-${comboSlug(c)}`)];
         return Promise.all(names.map((name) => fetch(clipPath(name))
           .then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
           .then((data) => decode(decoder, data))
@@ -1848,7 +1956,7 @@
 
   const waReady = (names) => !!wa.ctx && names.length > 0 && names.every((n) => wa.buffers[n]);
   const clipsLength = (names) => names.reduce((t, n, i) => t + wa.buffers[n].duration + (i ? NUM_GAP_S : 0), 0);
-  const callClips = (code) => (wa.comboFiles.has(code) ? [`combo-${code}`] : numberClips(code));
+  const callClips = (code) => (wa.comboFiles.has(code) ? [`combo-${comboSlug(code)}`] : wordClips(code));
 
   function stopWaVoice() {
     wa.voice.forEach((src) => { src.onended = null; try { src.stop(); } catch (e) { /* already stopped */ } });
@@ -2102,7 +2210,7 @@
       entry.sources = 1;
       entry.sched = entry.shown = sessionNow(s);
       s.current = c;
-      voice(names, spokenCombo(c.code), () => afterCall(s, entry, sessionNow(s)));
+      voice(names, c.call || spokenCombo(c.code), () => afterCall(s, entry, sessionNow(s)));
       updateLive(true);
     }
     if (prev && prev.end != null) prev.gap = entry.sched - prev.end;
@@ -2259,10 +2367,12 @@
     el('live-time').textContent = mmss(total - s.elapsed);
     el('live-bar').style.transform = `scaleX(${Math.min(1, s.elapsed / total)})`;
     const combo = el('live-combo');
-    const text = rest ? 'Rest' : s.current ? s.current.code : `Round ${s.round}`;
+    const lines = rest ? ['Rest'] : s.current ? comboLines(s.current.code) : [`Round ${s.round}`];
+    const text = lines.join('\n');
     if (combo.textContent !== text || pop) {
       combo.textContent = text;
-      combo.style.setProperty('--len', String(Math.max(3, text.length)));
+      combo.style.setProperty('--len', String(Math.max(3, ...lines.map(typeWidth))));
+      combo.classList.toggle('two-lines', lines.length > 1);
       el('live-punches').textContent = rest ? `Breathe. Round ${s.round + 1} starts soon.` : s.current ? s.current.punches : 'Get ready';
       if (pop) { combo.classList.remove('pop'); void combo.offsetWidth; combo.classList.add('pop'); }
     }
@@ -2307,7 +2417,7 @@
     const header = `<header class="hero">
       <div class="hero-top"><a class="icon-btn ghost" href="#/drills" aria-label="Back to drills">${icon('chevronLeft', 22)}</a><span class="eyebrow"><span class="dot"></span>Practice</span></div>
       <h1 class="hero-title is-text">Combo caller</h1>
-      <p class="hero-sub"><span>A voice calls combos as numbers while you shadowbox.</span></p>
+      <p class="hero-sub"><span>A voice calls combos while you shadowbox - punches as numbers, teeps, knees and kicks as words.</span></p>
     </header>`;
     if (!state.combos.length) {
       return `<section class="screen">${glow}${header}${emptyState('Nothing here yet', 'Combos from techniques.md and combos.md will show up here.', 'volume')}</section>`;
@@ -2317,7 +2427,7 @@
         const isOn = !set.off.includes(c.code);
         return `<li><button type="button" class="combo-row" role="checkbox" aria-checked="${isOn}" data-action="caller-combo" data-code="${esc(c.code)}">
           <span class="check${isOn ? ' done' : ''}" aria-hidden="true">${isOn ? icon('check', 16, 2.5) : ''}</span>
-          <span class="combo-text"><strong>${esc(c.code)}</strong><span>${esc(c.punches)}</span></span>
+          <span class="combo-text"><strong>${esc(comboLabel(c.code))}</strong><span>${esc(c.punches)}</span></span>
           ${c.mine && set.set === 'all' ? '<span class="combo-tag">Mine</span>' : ''}
         </button></li>`;
       })
