@@ -98,6 +98,7 @@ Numbers: 1 jab - 2 cross - 3 lead hook - 4 rear hook - 5 lead uppercut - 6 rear 
 | Check + kick (other leg) | Drilling | 2026-11-18 | 2026-11-18 | Check their right kick with the left leg, then right kick; mirror on the right side |
 | Check + land forward + right knee | Drilling | 2026-11-18 | 2026-11-18 | Check their right kick with the left leg; put the left leg down forward to load the right knee |
 | 1-2 + neck grab + right knee | Drilling | 2026-11-18 | 2026-11-18 | After the 1-2, right hand grabs their neck and pulls the head toward me, then right knee |
+| 5-6-3-4 + right knee | Drilling | 2026-11-27 | 2026-11-27 | Uppercuts and hooks bring you to knee range; knee straight off the rear hook |
 
 ## Words to know
 - **Nak Muay** - Muay Thai practitioner
