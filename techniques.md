@@ -13,6 +13,7 @@ Add a row when a coach teaches something. Move status only when it actually chan
 | Cutting the angle (pivot step) | | Drilling | 2026-11-04 | 2026-11-04 | Rise onto the ball of the left foot, pivot by stepping the right foot across to the left |
 | Step back after punching | | Drilling | 2026-11-04 | 2026-11-04 | After the 1-2, one step back out of range of the counter |
 | Footwork rhythm + step jab | | Drilling | 2026-11-18 | 2026-11-18 | Both feet in rhythm, left-right-left-right; jab as the left foot steps forward a little |
+| Zigzag footwork through cones (guard up) | | Drilling | 2026-11-30 | 2026-11-30 | 6 cones, weave left-right then right-left, both hands in guard; straight into pad work after |
 
 ## Punches
 Numbers: 1 jab - 2 cross - 3 lead hook - 4 rear hook - 5 lead uppercut - 6 rear uppercut
@@ -20,7 +21,7 @@ Numbers: 1 jab - 2 cross - 3 lead hook - 4 rear hook - 5 lead uppercut - 6 rear 
 | Technique | Thai term | Status | First taught | Last updated | Key cue |
 |---|---|---|---|---|---|
 | 1 - Jab | | Drilling | 2026-10-09 | 2026-10-12 | Small step, shoulder rolls up; elbow forward, not out; arm straight, fist slightly tilted |
-| 2 - Cross | | Drilling | 2026-10-09 | 2026-10-12 | Pivot the rear foot; elbow forward, not out; fist slightly tilted |
+| 2 - Cross | | Drilling | 2026-10-09 | 2026-11-30 | Pivot the rear foot; elbow forward, not out; fist slightly tilted; rear foot losing momentum - lift the whole foot slightly, then plant it on the toes / ball of the foot (coach's Day 19 tip), lands at the same time as the punch |
 | 3 - Lead hook | | Drilling | 2026-10-09 | 2026-10-12 | Pivot lead foot; fist, elbow and shoulder on one level |
 | 4 - Rear hook | | Drilling | 2026-10-09 | 2026-10-09 | Mirror of the lead hook |
 | 5 - Lead uppercut | | Drilling | 2026-10-09 | 2026-10-09 | Forearm vertical, fist one hand span from face |

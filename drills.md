@@ -352,3 +352,17 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   2. Round 1 - find the distance: eyes down, kick slowly until the lower shin lands on the pillow. Put a sock where your front foot stands.
   3. Round 2 - eyes up: from the sock, eyes on the note only. Kick slowly and feel the shin land - don't look down. Check after the kick, not during it. If the shin missed, fix the step, not the eyes.
   4. Round 3 - 1-2, then the low kick, eyes on the note the whole time, guard back up after.
+
+## Cross drive drill
+- **Fixes:** On the cross my right foot seems to lose momentum, so the punch has less drive.
+- **Coach's cue:** (Day 19) Lift the whole right foot slightly, then put it down with the toes / ball of the foot making contact first. The foot lands at the same time as the punch.
+- **Technique:** 2 - Cross, 1-2 (jab-cross)
+- **From:** Day 19 (2026-11-30)
+- **Status:** Active
+- **Dose:** 3 rounds of 10 slow crosses, 30 seconds rest. No power, form first.
+- **How:**
+  1. Facing a mirror in stance, guard up. Throw a slow cross and freeze at full reach: weight on the ball of the right foot, heel turned out, right shoulder to the chin, left glove on the cheek.
+  2. Round 1 - slow, one cross at a time. Practise the tip: a small lift of the whole right foot, then plant it on the ball of the foot at the same moment the cross lands. Say "lift - plant - cross" in your head.
+  3. Round 2 - 1-2, same tip on the cross. The foot plants, it doesn't hop.
+  4. Round 3 - 10 fast 1-2s, keeping the lift small and quick.
+  5. If the coach adjusts it next class, follow the coach and update this drill.
