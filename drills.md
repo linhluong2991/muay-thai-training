@@ -310,7 +310,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   5. (Day 9) Defence freeze: cover up with the gloves over the eyebrows. Look over the gloves, never between them - no gaps.
 
 ## Combo shadowboxing
-- **Fixes:** In sparring I throw one punch, pause, then the next, instead of combos. In combos with punches and a kick, the kick is even slower (Day 8).
+- **Fixes:** In sparring I throw one punch, pause, then the next, instead of combos. In combos with punches and a kick, the kick is even slower (Day 8). (Day 21) In sparring I stop at the second punch, and when the partner blocks I stop attacking.
 - **Coach's cue:** Practise combos like 1-2 and 1-2-3.
 - **Technique:** 1-2 (jab-cross), 1-2-3 (jab-cross-lead hook), 1-2-3 + right body kick, Cross + right kick (2 + right kick), Cross - dip - lead hook (2, dip, 3), 1-2-3 to the body + right kick
 - **From:** Day 2 (2026-10-12)
@@ -324,6 +324,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   5. Round 4 (added Day 8) - punch into kick: 1-2-3 -> right body kick, then 2 -> right kick. Throw the kick as the last punch comes back, not after you have reset. Punches at half power, so the kick flows straight on.
   6. Round 5 (added Day 9) - 2 - dip - 3: three slow beats, saying "two - dip - three" out loud, then blend it into one movement. Dip with the knees, not the waist.
   7. Round 6 (added Day 14) - 1-2-3 to the body -> right kick: side-on to a mirror, 5 slow reps, then 5 at speed. Drop with the knees on the cross, head no further forward than the front knee, chin tucked, eyes up. Rise straight into the kick.
+  8. Round 7 (added Day 21) - keep going when blocked: throw 1-2, imagine the partner blocks, then straight away the third and fourth punch - 1-2 -> 3 to the body -> 2, or 1-2 -> 3 -> 2. Say "block - keep going" in your head. Never end on the second punch, then cover and step out.
 
 ## Knee checklist drill
 - **Fixes:** On the 1-2 + right knee I forget to make the knee like an arrow, to drive the hips forward and to swing the right arm. (Day 15) Still forgetting the arm swing on teeps and knees.
@@ -366,3 +367,31 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   3. Round 2 - 1-2, same tip on the cross. The foot plants, it doesn't hop.
   4. Round 3 - 10 fast 1-2s, keeping the lift small and quick.
   5. If the coach adjusts it next class, follow the coach and update this drill.
+
+## Body shot cover drill
+- **Fixes:** In sparring I didn't know how to defend body punches.
+- **Coach's cue:** (Day 21) Both hands stay up guarding the head; crunch down [co người lại] so the elbows cover the body.
+- **Technique:** Defence vs body punches, Guard
+- **From:** Day 21 (2026-12-04)
+- **Status:** Active
+- **Dose:** 3 rounds of 1 minute, 30 seconds rest.
+- **How:**
+  1. Round 1 - facing a mirror, guard up. Say "body" and crunch: stomach tight, sharp breath out, elbows down onto the ribs, gloves stay on the face. Freeze and check no glove dropped. Back to guard. About 10 reps.
+  2. Round 2 - sides: turn the upper body slightly so the right elbow covers the right side (liver), then the left elbow covers the left side. Gloves stay on the head the whole time.
+  3. Round 3 - cover and answer: crunch, then come straight back with a 1-2. Eyes stay up on the partner, not on the floor.
+  4. With a teammate (optional): they tap your body slowly with an open glove, you crunch and cover - no power.
+
+## Getting inside the long jab
+- **Fixes:** In sparring I jab the gloves instead of the face. A partner who keeps me at long range with the jab and cross stops me getting in, so I can't use hooks or uppercuts.
+- **Coach's cue:** None - from my own notes. Uses what the coach taught: step jab (Day 15), slip right + counter cross (Day 12), duck + counter cross (Day 13), cutting the angle (Day 9).
+- **Technique:** 1 - Jab, Footwork rhythm + step jab, Slip right (outside the jab) + counter cross, Duck + counter cross, Cutting the angle (pivot step), 3 - Lead hook, 5 - Lead uppercut
+- **From:** Day 21 (2026-12-04) - from my own notes
+- **Status:** Active
+- **Dose:** 4 rounds of 1 minute, 30 seconds rest. Half speed, no power.
+- **How:**
+  1. Round 1 - jab the target: stick a small note on the wall at nose height. Jab to just touch it with a small step. Imagine gloves in front of it - aim through them to the note.
+  2. Round 2 - step in, then inside: step jab, step jab, then 3, 5 or 3 to the body (close-range punches), then step out.
+  3. Round 3 - his jab is the opening: imagine his jab, slip right (outside it), cross, then stay in with a 3. Next rep: duck, cross, 3.
+  4. Round 4 - angle in: cut the angle (pivot step), then 1-2-3 from the new angle.
+  5. Rule: never stay at the edge of his reach - all the way in and throw, or all the way out.
+  6. When the coach answers the "how do I get in?" question, follow the coach and update this drill.
