@@ -35,8 +35,8 @@ Numbers: 1 jab - 2 cross - 3 lead hook - 4 rear hook - 5 lead uppercut - 6 rear 
 |---|---|---|---|---|---|
 | Lead teep (left) | Teep | Drilling | 2026-10-28 | 2026-11-04 | Contact with the ball of the foot; push the hips forward; left arm swings, right hand guards the head; teep hard to the sternum or upper stomach |
 | Rear teep (right) | Teep | Drilling | 2026-10-28 | 2026-11-04 | Contact with the whole foot (flat sole); push the hips forward; right arm swings, left hand guards the head; teep hard to the sternum or upper stomach |
-| Rear roundhouse kick (right) | | Drilling | 2026-10-14 | 2026-11-18 | Step the standing foot out at an angle, off the line of the bag; lean the upper body to the side; shin, foot pointed; turn the hips over; left foot stays on the ball and pivots - no hop; right arm swings out at shoulder height; don't lean back; keep the back straight |
-| Lead roundhouse kick - switch kick (left) | | Drilling | 2026-10-14 | 2026-10-14 | Small hop to switch stance, then kick like the right kick |
+| Rear roundhouse kick (right) | | Drilling | 2026-10-14 | 2026-12-07 | Step the standing foot out at an angle, off the line of the bag; lean the upper body to the side; shin, foot pointed; turn the hips over; left foot stays on the ball and pivots - no hop; right arm swings out at shoulder height - it starts by the left shoulder and sweeps around in front to cover the opponent's face (Day 22); don't lean back; keep the back straight |
+| Lead roundhouse kick - switch kick (left) | | Drilling | 2026-10-14 | 2026-12-07 | Small hop to switch stance, then kick like the right kick; left hand starts by the right shoulder and sweeps around in front to cover the opponent's face |
 | Calf kick | | Drilling | 2026-10-14 | 2026-10-14 | Roundhouse kick below the knee |
 | Thigh kick (low kick) | | Drilling | 2026-10-19 | 2026-11-18 | Roundhouse kick to the outside of the thigh, lower shin lands; eyes on their eyes or collarbone, not the thigh |
 | Body kick | | Drilling | 2026-10-14 | 2026-10-14 | Roundhouse kick to the ribs |
@@ -101,6 +101,9 @@ Numbers: 1 jab - 2 cross - 3 lead hook - 4 rear hook - 5 lead uppercut - 6 rear 
 | Check + land forward + right knee | Drilling | 2026-11-18 | 2026-11-18 | Check their right kick with the left leg; put the left leg down forward to load the right knee |
 | 1-2 + neck grab + right knee | Drilling | 2026-11-18 | 2026-11-18 | After the 1-2, right hand grabs their neck and pulls the head toward me, then right knee |
 | 5-6-3-4 + right knee | Drilling | 2026-11-27 | 2026-11-27 | Uppercuts and hooks bring you to knee range; knee straight off the rear hook |
+| 1-2-3-4 (jab-cross-lead hook-rear hook) | Drilling | 2026-12-07 | 2026-12-07 | 10 with 1 kg dumbbells, then 5 without |
+| 1-2-5-6 (jab-cross-lead uppercut-rear uppercut) | Drilling | 2026-12-07 | 2026-12-07 | 10 with 1 kg dumbbells, then 5 without |
+| 5-6 (lead uppercut-rear uppercut) | Drilling | 2026-12-07 | 2026-12-07 | Very fast with 1 kg dumbbells, then 5 without |
 
 ## Words to know
 - **Nak Muay** - Muay Thai practitioner
