@@ -68,6 +68,7 @@ Numbers: 1 jab - 2 cross - 3 lead hook - 4 rear hook - 5 lead uppercut - 6 rear 
 | Teep counter vs kicks | Teep | Drilling | 2026-11-04 | 2026-11-18 | Kick to my left side -> left teep; kick to my right side -> right teep; teep them away instead of checking; teep in the middle of their kick |
 | Catch and sweep | | Drilling | 2026-10-16 | 2026-10-16 | Catch and step back on the same side; sweep the ankle and push the head or collarbone with the other side (catch right, step right, sweep left, push left) |
 | Defence vs body punches | | Seen | 2026-12-04 | 2026-12-04 | Both hands stay up guarding the head; crunch down so the elbows cover the body |
+| Bracing the core (taking body shots) | | Drilling | 2026-12-11 | 2026-12-11 | Tighten the stomach while the coach hits the core with the pad |
 
 ## Clinch
 | Technique | Thai term | Status | First taught | Last updated | Key cue |

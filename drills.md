@@ -395,3 +395,16 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   4. Round 4 - angle in: cut the angle (pivot step), then 1-2-3 from the new angle.
   5. Rule: never stay at the edge of his reach - all the way in and throw, or all the way out.
   6. When the coach answers the "how do I get in?" question, follow the coach and update this drill.
+
+## Catch and trap the leg
+- **Fixes:** With gloves on, it's really hard to trap the opponent's leg when I catch a kick.
+- **Coach's cue:** None - from my own notes. Uses what the coach taught: catch, step back on the same side as the catching hand, throw the leg, then kick (Day 4, Day 15).
+- **Technique:** Catching kicks
+- **From:** Day 24 (2026-12-11) - from my own notes
+- **Status:** Active
+- **Dose:** 3 rounds of 1 minute, 30 seconds rest. Slow.
+- **How:**
+  1. Round 1 - the scoop: hold a rolled towel or cushion as "the leg". Left forearm scoops under it and pulls it in against your left ribs, elbow bent tight. Right glove stays on your face. 10 reps, then the mirror.
+  2. Round 2 - add the clamp: after the scoop, the free glove comes over the top to clamp it, then straight back to the face. Hands open - no gripping.
+  3. Round 3 - the full chain in the air: catch, step back on the same side, throw, right kick. No pause between the throw and the kick.
+  4. When the coach shows how they want the leg held with gloves on, follow the coach and update this drill.
