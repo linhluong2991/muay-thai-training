@@ -129,7 +129,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   5. While the right little toe hurts: skip rear teeps, and don't rise onto the ball of the right foot - keep the right foot flat when it's the standing foot.
 
 ## Hip-turn kick drill
-- **Fixes:** I forget to turn my hips when I kick because I'm focused on footwork and the target; my left (switch) kick is weaker and the switch isn't smooth. (Day 9) Still forgetting to turn the hips and lean. (Day 15) The kick is still hard to do correctly without feeling uncomfortable.
+- **Fixes:** I forget to turn my hips when I kick because I'm focused on footwork and the target; my left (switch) kick is weaker and the switch isn't smooth. (Day 9) Still forgetting to turn the hips and lean. (Day 15) The kick is still hard to do correctly without feeling uncomfortable. (Day 25) Still hard to turn the hips on every kick, both left and right, in combos on the pads.
 - **Coach's cue:** Use the hips - turn the hips over when you kick. After 1-2-3, step the lead foot out to the left a little, then kick to the body. Day 9: lean, turn the hips over, and step the standing foot out off the line of the bag. Day 15: turn the hips, point the foot, keep the back straight.
 - **Technique:** Rear roundhouse kick (right), Lead roundhouse kick - switch kick (left), 1-2-3 + right body kick
 - **From:** Day 6 (2026-10-26)
@@ -142,6 +142,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   4. Hand on a wall or chair if you lose balance; take it away when it feels steady.
   5. (Day 9) Before each kick, step the standing foot out off the line - then lean to the side and turn.
   6. (Day 15) Freeze at the end of each kick and check the three cues: hips turned over, foot pointed, back in one straight line from head to hips (tilted, not folded).
+  7. (Day 25) Every kick in a combo: 1-2 -> right kick, then 1-2-3 -> right body kick, then a switch kick on its own, 5 each, slow. Let the last punch start the hip turn, rise onto the ball of the standing foot, turn its heel to the target, then kick.
 
 ## Side-step box drill
 - **Fixes:** In tag and sparring I keep circling instead of moving left and right, and it drains my stamina.
