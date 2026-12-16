@@ -418,6 +418,6 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
 - **Dose:** 3 rounds of 1 minute, 30 seconds rest.
 - **How:**
   1. Round 1 - find the brace: standing, hands on your stomach and sides. Cough once and feel everything tighten. Hold it for 10 seconds while breathing small breaths in through the nose and out through the mouth. Let go, repeat.
-  2. Round 2 - arms up: same, with both arms straight overhead like holding the tire, feet shoulder-width apart, leaning slightly forward. Ribs down, no arching. Keep breathing for the full minute without letting go of the brace.
+  2. Round 2 - arms up: same, with both arms straight overhead like holding the tire, feet shoulder-width apart, leaning slightly forward - with a straight back you can't squeeze. Ribs down, no arching. Keep breathing for the full minute without letting go of the brace.
   3. Round 3 - plank: cough to brace, then hold the plank breathing in through the nose, out through the mouth. Tap your own stomach now and then - it should stay hard.
   4. If you catch yourself holding your breath, cough again to reset and keep going.
