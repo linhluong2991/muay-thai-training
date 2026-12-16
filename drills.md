@@ -408,3 +408,16 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   1. Round 1 - the scoop: hold a rolled towel or cushion as "the leg". Left forearm scoops under it and pulls it in against your left ribs, elbow bent tight. Right glove stays on your face. 10 reps, then the mirror.
   2. Round 2 - add the clamp: after the scoop, the free glove comes over the top to clamp it, then straight back to the face. Hands open - no gripping.
   3. Round 3 - the full chain in the air: catch, step back on the same side, throw, right kick. No pause between the throw and the kick.
+
+## Brace and breathe
+- **Fixes:** It's hard to breathe while I squeeze my core (overhead tire hold, coach punching the core).
+- **Coach's cue:** (Day 26) Imagine you cough - cough out once, then hold and squeeze. Breathe in through the nose, out through the mouth.
+- **Technique:** Bracing the core (taking body shots)
+- **From:** Day 26 (2026-12-16)
+- **Status:** Active
+- **Dose:** 3 rounds of 1 minute, 30 seconds rest.
+- **How:**
+  1. Round 1 - find the brace: standing, hands on your stomach and sides. Cough once and feel everything tighten. Hold it for 10 seconds while breathing small breaths in through the nose and out through the mouth. Let go, repeat.
+  2. Round 2 - arms up: same, with both arms straight overhead like holding the tire, feet shoulder-width apart, leaning slightly forward. Ribs down, no arching. Keep breathing for the full minute without letting go of the brace.
+  3. Round 3 - plank: cough to brace, then hold the plank breathing in through the nose, out through the mouth. Tap your own stomach now and then - it should stay hard.
+  4. If you catch yourself holding your breath, cough again to reset and keep going.
