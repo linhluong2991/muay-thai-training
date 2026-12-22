@@ -102,7 +102,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   4. (Day 15) Check, land forward, knee: check with the left leg, put the left foot down a little forward, right knee straight away. Hands up the whole time.
 
 ## Standing-foot pivot drill
-- **Fixes:** On the right kick I hop on my standing (left) foot instead of pivoting.
+- **Fixes:** On the right kick I hop on my standing (left) foot instead of pivoting. (Day 27) Pivoting back to stance after the kick is still hard on the left kick.
 - **Coach's cue:** Left foot stays on the ball of the foot and pivots as the right leg kicks. (Day 8: fixed it in class straight after - 10 more kicks done correctly.)
 - **Technique:** Rear roundhouse kick (right)
 - **From:** Day 8 (2026-11-02)
@@ -113,6 +113,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   2. Kick slowly at waist height. Rise onto the ball of the left foot and turn its heel towards the target - the ball of the foot never leaves the floor.
   3. After each kick, look down: the left foot should be in the same spot, just turned. If it moved, you hopped - go slower.
   4. Round 3: 5 kicks in a row, re-planting the right foot in stance between kicks. Still no hop.
+  5. (Day 27) Add the way back: pivot, kick, then pull the hips and leg back and let the standing foot turn back to stance with them. 5 right, then 5 left (switch kick), slow. Wait until the left ankle has settled.
 
 ## Guard-up knee and teep drill
 - **Fixes:** When I knee or teep, both my hands drop to create force; driving the hips forward is hard - my hips feel tight and my back stiff.
@@ -228,7 +229,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   4. Guard stays up between bounces.
 
 ## Shin, not foot - bag distance drill
-- **Fixes:** I hit the bag with the top of my right foot instead of my shin, and got blisters.
+- **Fixes:** I hit the bag with the top of my right foot instead of my shin, and got blisters. (Day 27) My right pinky toe hits the bag instead of my shin - hurt it again.
 - **Coach's cue:** Kick with the shin, not the foot (Day 3). Day 9: kick precisely with the shin - the wrong part hurts the foot, toes and ankle.
 - **Technique:** Rear roundhouse kick, body kick
 - **From:** Day 4 (2026-10-16)
@@ -240,6 +241,7 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   3. If the foot touches first, you're too far - take a small step in and try again.
   4. Remember that distance; on the bag, step in to it before you kick.
   5. Pivot on the ball of the standing foot every time, heel lifted.
+  6. (Day 27) Before the first real kick on the bag, touch it slowly with the shin, foot pointed and firm, hips turned over. Not while the toe or ankle still hurts.
 
 ## Wall pivot kick drill
 - **Fixes:** I lose my balance on the roundhouse kick when I turn my hips. (Day 9) I lose my balance when I lean into the kick.
@@ -421,3 +423,16 @@ Status: **Active** (practise it) or **Fixed** (keep for reference).
   2. Round 2 - arms up: same, with both arms straight overhead like holding the tire, feet shoulder-width apart, leaning slightly forward - with a straight back you can't squeeze. Ribs down, no arching. Keep breathing for the full minute without letting go of the brace.
   3. Round 3 - plank: cough to brace, then hold the plank breathing in through the nose, out through the mouth. Tap your own stomach now and then - it should stay hard.
   4. If you catch yourself holding your breath, cough again to reset and keep going.
+
+## Caught-kick balance drill
+- **Fixes:** The coach caught my leg, I couldn't get out, and I fell and hurt my left ankle.
+- **Coach's cue:** None yet - from my own notes. Ask the coach how he wants me to get out and how to fall, then update this drill.
+- **Technique:** Rear roundhouse kick (right), Lead roundhouse kick - switch kick (left)
+- **From:** Day 27 (2026-12-21) - from my own notes
+- **Status:** Active
+- **Dose:** 3 rounds of 1 minute, 30 seconds rest. Slow. Don't start until the left ankle has no pain or swelling.
+- **How:**
+  1. Round 1 - stand on one leg: next to a wall, one hand on it. Lift the other knee, standing knee slightly bent, body tall, other glove on the face. 15 seconds each side, repeat. Take the hand off when it's steady.
+  2. Round 2 - slide out: same position, leg out in front as if it's caught. Turn the knee down toward the floor, pull the heel back, foot straight back to stance. 5 each side, repeat.
+  3. Round 3 - kick and come back: slow low kick, leg straight back to stance before you count "one". 5 each side.
+  4. No falling practice alone at home - do that in class, on mats, with the coach.
