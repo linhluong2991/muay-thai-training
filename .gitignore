@@ -7,3 +7,6 @@ task-input/
 
 # Local preview config for Claude Code
 .claude/
+
+# Preview files from Pi Liang, not part of the site
+Claude outputs/

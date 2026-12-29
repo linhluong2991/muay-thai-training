@@ -123,7 +123,8 @@ Reference pictures of the correct form, one place to look before training. Perso
 ### 6. Drills
 Home drills that fix what the coach corrects, from `drills.md`.
 - Glow header: label "Practice", title **"Home drills"**, subtitle "N active drills · N fixed".
-- **Combo caller** card at the top (above Today): lilac (Punches tint) card with an ink circle and lime speaker icon, "Combo caller" + "A voice calls combos while you shadowbox", ↗. Opens `#/caller`. Hidden if there are no combos.
+- **Round timer** card at the very top: mint (Stance tint) card, same shape as the Combo caller card, with a lime timer icon. Opens `#/timer`.
+- **Combo caller** card under it (above Today): lilac (Punches tint) card with an ink circle and lime speaker icon, "Combo caller" + "A voice calls combos while you shadowbox", ↗. Opens `#/caller`. Hidden if there are no combos.
 - **Today** (the near-black card): big "done / active" numeral with "done today", one dot per active drill (lime when ticked), and a short line of encouragement.
 - Filter chips: **Active** (default) · Fixed · All, with counts. Empty Fixed view: "No fixed drills yet".
 - One white card per drill:
@@ -158,7 +159,16 @@ A voice calls combos while Linh shadowboxes - like a coach on pads - so she thro
 - **Screen Wake Lock** keeps the screen on while running; if it isn't available, a small hint "Keep your screen on" shows.
 - **Finish:** "Done" with Rounds and Combos called numerals, a lime "Mark Combo shadowboxing done today" button (only if that drill is Active and not ticked yet - uses the same done-today storage), "Go again" and "Back to drills". Leaving the screen stops the caller.
 
-### 8. Words
+### 8. Round timer (`#/timer`, opened from the Drills tab; the Drills tab stays active)
+The coach's countdown: work, Boong, rest, Boong, next one. Shares the Combo caller's setup card, live screen, audio session and wake lock.
+- **Setup:** Stations / Plank switch; each remembers its own numbers (`localStorage`, `muay-thai-log:timer`). A - / + stepper for how many (1-20), Each station (or Hold) on two scrolling wheels - minutes 0-10 on the left, seconds 00-55 in steps of 5 on the right, the chosen row in an ink band with lime numbers, 0:00 turns to 0:05 - Rest between 15 / 30 / 60 s, Count 3-2-1 On / Off. Defaults: 6 stations of 1 min with 30 s rest; 3 planks of 1 min with 15 s rest. Start shows above the tab bar at 390 x 844. Total time under it (without the get-ready time).
+- **Order:** 10 s "Get ready", then work and rest in turn, no rest after the last one.
+- **Live screen:** the time in digits as wide as the phone (up to 40% of the height when it lies on its side), "Hold" / "Work" / "Rest" above, what comes next below, "Station 2 / 6" top left, total time left top right. Get ready: `--ink` with white digits. Work: `--ink` with lime digits. Rest: `--lavender-soft`. A pop on 3, 2, 1. Pause / Resume and Stop.
+- **Sound:** `audio/sfx/gong.m4a` (the "Boong": a real boxing ring bell, three quick hits, cut from a recording Linh chose) at every change, `gong-end.m4a` (the same bell twice) then "Done" at the end. The voice says "three, two, one" before each change (existing clips). Both are cut from the recording, not made by `audio/make_audio.py`.
+- **Timing:** one timeline for the whole session, read from the wall clock, so a slowed tab catches up instead of falling behind. Sounds are queued on the audio clock up to 1.5 s ahead; one that would be more than 0.7 s late is dropped. The screen must stay on: a locked phone can stop the sound.
+- **Finish:** "Done" with the count and the work time, "Go again" and "Change times".
+
+### 9. Words
 - Search field ("Search words...").
 - All New words rows from every session, deduplicated by standard term, sorted A-Z. Each row: standard term (bold), what I said, note, the Example line (same style as Session detail), and the "Day N" where it first appeared.
 - Search matches what I said, the standard term, the note and the example.

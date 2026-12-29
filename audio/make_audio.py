@@ -10,6 +10,9 @@ is trimmed of silence, peak-normalised, and saved as small AAC .m4a files:
     audio/voice/combos.json            the list of combo files (the site reads it)
     audio/sfx/bell.m4a, bell-end.m4a, clack.m4a, silence.m4a
 
+Not made here: audio/sfx/gong.m4a and gong-end.m4a (the Round timer's bell). They are cut
+from a recording Linh chose; this script leaves them alone.
+
 Combos come from the Combos table in techniques.md and from every table in combos.md,
 so run this again whenever either file gets a new combo. A combo code is its strikes
 joined by "-" ("1-2", "teep-1-2-knee", "fake teep-kick"); the parsing rules match the

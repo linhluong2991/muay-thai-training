@@ -69,6 +69,8 @@
     volume: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
     play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
     pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    minus: '<path d="M5 12h14"/>',
     square: '<rect width="16" height="16" x="4" y="4" rx="2"/>',
     image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
     externalLink: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
@@ -500,6 +502,7 @@
     pictures: {},
     callerView: 'setup',
     callerDebug: false,
+    timerView: 'setup',
     wordsMode: 'list',
     wordsQuery: '',
     flash: { i: 0, order: null, revealed: false },
@@ -1412,7 +1415,7 @@
     </header>`;
 
     if (!all.length) {
-      return `<section class="screen">${glow}${header}${callerEntryCard()}${emptyState('Nothing here yet', 'Home drills for the mistakes your coach corrects will show up here.', 'dumbbell')}</section>`;
+      return `<section class="screen">${glow}${header}${timerEntryCard()}${callerEntryCard()}${emptyState('Nothing here yet', 'Home drills for the mistakes your coach corrects will show up here.', 'dumbbell')}</section>`;
     }
 
     const filters = [
@@ -1422,6 +1425,7 @@
     ];
 
     return `<section class="screen">${glow}${header}
+      ${timerEntryCard()}
       ${callerEntryCard()}
       <div id="drill-today">${drillToday()}</div>
       <section class="block" aria-labelledby="h-drills">
@@ -1715,7 +1719,7 @@
   // falls back to speechSynthesis in turn. Clips are made on a Mac with
   // audio/make_audio.py (voice: macOS "Samantha", 220 words per minute).
   const VOICE_CLIPS = ['one', 'two', 'three', 'four', 'five', 'six', 'teep', 'knee', 'switch-knee', 'kick', 'fake-teep', 'grab', 'round-one', 'round-two', 'round-three', 'round-four', 'round-five', 'rest', 'done'];
-  const SFX_CLIPS = ['bell', 'bell-end', 'clack'];
+  const SFX_CLIPS = ['bell', 'bell-end', 'clack', 'gong', 'gong-end'];
   const CLIP_GAP_MS = 80; // between chained numbers: "one" - "two" - "three"
   const ROUND_LINE_DELAY_MS = 450; // "Round one" just after the start bell
   const END_LINE_DELAY_MS = 900; // "Rest" / "Done" after the three end strikes
@@ -1734,8 +1738,8 @@
 
   // Inside the Start tap: load every clip and touch it once, so iPhone lets the page
   // play it later without another tap.
-  function unlockClips() {
-    [...VOICE_CLIPS, ...SFX_CLIPS, ...[...wa.comboFiles].map((c) => `combo-${comboSlug(c)}`)].forEach((name) => {
+  function unlockClips(names = [...VOICE_CLIPS, ...SFX_CLIPS, ...[...wa.comboFiles].map((c) => `combo-${comboSlug(c)}`)]) {
+    names.forEach((name) => {
       const c = clip(name);
       if (c.unlocked || c.active) return;
       try {
@@ -1926,7 +1930,7 @@
   }
 
   // Inside the Start tap (iPhone's rule for sound).
-  function startAudioSession() {
+  function startAudioSession(load = loadBuffers) {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
     // A silent looping <audio> keeps iPhone in media playback, so the silent switch
     // doesn't mute Web Audio. Stopped on Stop and after "Done".
@@ -1947,7 +1951,7 @@
         wa.warmEnd = wa.ctx.currentTime + WARM_S;
       } catch (e) { wa.warmEnd = 0; }
     }
-    loadBuffers();
+    load();
   }
 
   function stopAudioSession() {
@@ -2049,7 +2053,7 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && caller.s && !caller.wake) requestWake();
+    if (document.visibilityState === 'visible' && (caller.s || timer.s) && !caller.wake) requestWake();
   });
 
   // --- Engine ---
@@ -2492,6 +2496,423 @@
     </a>`;
   }
 
+  // ---------- Round timer ----------
+  // An interval clock for class-style work: count down, Boong, rest, Boong, next one.
+  // Everything follows one timeline measured on the wall clock (Date.now), so a slowed or
+  // sleeping tab catches up to the right place instead of falling behind. Sounds are put
+  // on the audio clock up to TIMER_AHEAD_MS early, so each Boong lands exactly on 0:00.
+
+  const TIMER_KEY = 'muay-thai-log:timer';
+  const TIMER_READY_MS = 10000; // time to get into place after Start
+  const TIMER_AHEAD_MS = 1500;
+  const TIMER_LATE_MS = 700; // a sound later than this is dropped, never played at the wrong time
+  const TIMER_MAX_ROUNDS = 20;
+  const TIMER_SOUNDS = ['gong', 'gong-end', 'three', 'two', 'one', 'done'];
+  const WHEEL_ROW = 44; // px, matches .wheel-item in styles.css
+  const WHEELS = { // work time: minutes on the left, seconds on the right
+    min: { label: 'Minutes', values: Array.from({ length: 11 }, (_, i) => i) },
+    sec: { label: 'Seconds', values: Array.from({ length: 12 }, (_, i) => i * 5) },
+  };
+  const WORK_MIN_S = 5; // 0:00 is not a round
+  const WORK_MAX_S = 10 * 60 + 55;
+  const TIMER_REST = [[15, '15 s'], [30, '30 s'], [60, '60 s']];
+  const TIMER_MODES = {
+    stations: { label: 'Stations', one: 'station', work: 'Each station', live: 'Work', defaults: { rounds: 6, work: 60, rest: 30 } },
+    plank: { label: 'Plank', one: 'plank', work: 'Hold', live: 'Hold', defaults: { rounds: 3, work: 60, rest: 15 } },
+  };
+  const timer = { s: null, tick: null, result: null, srcs: [], run: 0 };
+  let timerSettingsCache = null;
+
+  const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  // Each mode remembers its own numbers.
+  function timerSettings() {
+    if (timerSettingsCache) return timerSettingsCache;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(TIMER_KEY)) || {}; } catch (e) { /* first visit or storage blocked */ }
+    const set = { mode: TIMER_MODES[saved.mode] ? saved.mode : 'stations', count: saved.count !== false };
+    Object.entries(TIMER_MODES).forEach(([k, m]) => {
+      const v = saved[k] || {};
+      set[k] = {
+        rounds: Number.isInteger(v.rounds) && v.rounds >= 1 && v.rounds <= TIMER_MAX_ROUNDS ? v.rounds : m.defaults.rounds,
+        work: Number.isInteger(v.work) && v.work % 5 === 0 && v.work >= WORK_MIN_S && v.work <= WORK_MAX_S ? v.work : m.defaults.work,
+        rest: TIMER_REST.some(([n]) => n === v.rest) ? v.rest : m.defaults.rest,
+      };
+    });
+    timerSettingsCache = set;
+    return set;
+  }
+
+  function saveTimerSettings() {
+    try { localStorage.setItem(TIMER_KEY, JSON.stringify(timerSettings())); } catch (e) { /* storage blocked - settings last for this visit */ }
+  }
+
+  // --- Minutes and seconds wheels: two scrolling columns that snap to a row ---
+  function wheelHtml(key, value) {
+    const w = WHEELS[key];
+    return `<div class="wheel" data-wheel="${key}" tabindex="0" role="spinbutton" aria-label="${w.label}" aria-valuemin="${w.values[0]}" aria-valuemax="${w.values[w.values.length - 1]}" aria-valuenow="${value}">${w.values
+      .map((n) => `<div class="wheel-item${n === value ? ' is-on' : ''}" data-action="timer-wheel" aria-hidden="true">${key === 'sec' ? pad(n) : n}</div>`)
+      .join('')}</div>`;
+  }
+
+  const wheelIndex = (el) => Math.min(WHEELS[el.dataset.wheel].values.length - 1, Math.max(0, Math.round(el.scrollTop / WHEEL_ROW)));
+
+  function turnWheel(el, i, smooth = true) {
+    const top = Math.min(WHEELS[el.dataset.wheel].values.length - 1, Math.max(0, i)) * WHEEL_ROW;
+    if (smooth && !reduceMotion.matches) el.scrollTo({ top, behavior: 'smooth' });
+    else el.scrollTop = top;
+  }
+
+  // After the setup screen is drawn: turn both wheels to the saved time.
+  function placeWheels() {
+    const set = timerSettings();
+    const work = set[set.mode].work;
+    view.querySelectorAll('.wheel').forEach((el) => {
+      const n = el.dataset.wheel === 'min' ? Math.floor(work / 60) : work % 60;
+      turnWheel(el, WHEELS[el.dataset.wheel].values.indexOf(n), false);
+    });
+  }
+
+  // Read both wheels while they turn. The rest of the screen isn't redrawn, so a flick keeps rolling.
+  function readWheels() {
+    const [min, sec] = ['min', 'sec'].map((k) => view.querySelector(`.wheel[data-wheel="${k}"]`));
+    if (!min || !sec) return;
+    const value = (el) => WHEELS[el.dataset.wheel].values[wheelIndex(el)];
+    [min, sec].forEach((el) => {
+      const i = wheelIndex(el);
+      if (el.children[i].classList.contains('is-on')) return;
+      [...el.children].forEach((c, k) => c.classList.toggle('is-on', k === i));
+      el.setAttribute('aria-valuenow', String(value(el)));
+    });
+    const set = timerSettings();
+    const work = Math.max(WORK_MIN_S, value(min) * 60 + value(sec));
+    if (work === set[set.mode].work) return;
+    set[set.mode].work = work;
+    saveTimerSettings();
+    const note = document.getElementById('timer-note');
+    if (note) note.textContent = timerNote(set);
+  }
+
+  let wheelRest = null;
+  document.addEventListener('scroll', (e) => {
+    if (!e.target.classList || !e.target.classList.contains('wheel')) return;
+    readWheels();
+    clearTimeout(wheelRest);
+    wheelRest = setTimeout(() => { // both wheels stopped on 0:00 -> 0:05
+      const all = [...view.querySelectorAll('.wheel')];
+      if (all.length === 2 && all.every((el) => wheelIndex(el) === 0)) turnWheel(all[1], 1);
+    }, 250);
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    const el = e.target.closest && e.target.closest('.wheel');
+    const step = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (!el || !step) return;
+    e.preventDefault();
+    turnWheel(el, wheelIndex(el) + step, false);
+  });
+
+  function setTimer(key, value) {
+    const set = timerSettings();
+    if (key === 'mode') set.mode = value;
+    else if (key === 'count') set.count = value === 'on';
+    else if (key === 'rounds') set[set.mode].rounds = Math.min(TIMER_MAX_ROUNDS, Math.max(1, set[set.mode].rounds + Number(value)));
+    else set[set.mode][key] = Number(value);
+    saveTimerSettings();
+    const y = window.scrollY;
+    view.innerHTML = renderTimer();
+    placeWheels();
+    window.scrollTo(0, y);
+    const sel = `[data-action="timer-set"][data-key="${key}"]`;
+    const again = view.querySelector(`${sel}[data-value="${value}"]:not([disabled])`) || view.querySelector(`${sel}:not([disabled])`);
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  // Only the few clips the timer needs, so it is ready fast on gym mobile data.
+  function loadTimerSounds() {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    let decoder = wa.ctx;
+    try { if (!decoder && OAC) decoder = new OAC(1, 1, 48000); } catch (e) { /* decode after the Start tap instead */ }
+    if (!decoder) return;
+    TIMER_SOUNDS.filter((n) => !wa.buffers[n]).forEach((name) => {
+      fetch(clipPath(name))
+        .then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
+        .then((data) => decode(decoder, data))
+        .then((buf) => { wa.buffers[name] = buf; })
+        .catch(() => { /* the <audio> player is the fallback */ });
+    });
+  }
+
+  // The whole session as one timeline: get ready, work, rest, work ... (no rest after the
+  // last one), plus every sound with its place on that timeline.
+  function timerPlan(set) {
+    const { rounds, work, rest } = set[set.mode];
+    const phases = [];
+    let at = 0;
+    const add = (type, n, ms) => { phases.push({ type, n, from: at, to: at + ms }); at += ms; };
+    add('ready', 1, TIMER_READY_MS);
+    for (let n = 1; n <= rounds; n++) {
+      add('work', n, work * 1000);
+      if (n < rounds) add('rest', n + 1, rest * 1000);
+    }
+    const cues = [];
+    phases.forEach((p, i) => {
+      if (set.count) ['three', 'two', 'one'].forEach((name, k) => cues.push({ name, at: p.to - (3 - k) * 1000 }));
+      cues.push({ name: i === phases.length - 1 ? 'gong-end' : 'gong', at: p.to });
+    });
+    cues.push({ name: 'done', at: at + 3600 });
+    return { phases, cues, total: at };
+  }
+
+  function startTimer() {
+    if (timer.s) return;
+    readWheels(); // a wheel may still be turning
+    const set = timerSettings();
+    stopTimerSounds();
+    timer.run++;
+    timer.result = null;
+    // iPhone only allows sound that starts from a tap. The get-ready countdown gives the
+    // clips time to load, so there is nothing to wait for here.
+    startAudioSession(loadTimerSounds);
+    unlockClips(TIMER_SOUNDS);
+    if (!caller.wake) requestWake();
+    timer.s = { ...timerPlan(set), mode: set.mode, set: { ...set[set.mode] }, t0: Date.now(), pos: 0, paused: false, shown: '' };
+    state.timerView = 'live';
+    document.body.classList.add('caller-live');
+    view.innerHTML = timerLive();
+    updateTimer();
+    clearInterval(timer.tick);
+    timer.tick = setInterval(tickTimer, 100);
+  }
+
+  function tickTimer() {
+    const s = timer.s;
+    if (!s || s.paused) return;
+    s.pos = Date.now() - s.t0;
+    playCues(s, s.pos);
+    if (s.pos >= s.total) return finishTimer();
+    updateTimer();
+  }
+
+  function playCues(s, pos) {
+    if (wa.ctx && wa.ctx.state !== 'running') { try { wa.ctx.resume(); } catch (e) { /* ignore */ } }
+    s.cues.forEach((c) => {
+      const inMs = c.at - pos;
+      if (c.played || inMs > TIMER_AHEAD_MS) return;
+      if (inMs < -TIMER_LATE_MS) { c.played = true; return; }
+      if (waReady([c.name])) {
+        if (wa.ctx.state !== 'running') return; // try again on the next tick, until it's too late
+        c.played = true;
+        const at = Math.max(wa.ctx.currentTime + inMs / 1000, wa.ctx.currentTime + 0.01);
+        const src = wa.ctx.createBufferSource();
+        src.buffer = wa.buffers[c.name];
+        src.connect(wa.ctx.destination);
+        src.start(at);
+        timer.srcs.push({ src, at });
+        timerEvent('sound', { name: c.name, pos: c.at, player: 'webaudio' });
+      } else if (inMs <= 0) {
+        c.played = true;
+        sound(c.name);
+        timerEvent('sound', { name: c.name, pos: c.at, player: 'media' });
+      }
+    });
+  }
+
+  function timerEvent(type, detail = {}) {
+    window.dispatchEvent(new CustomEvent('round-timer', { detail: { type, t: Date.now(), ...detail } }));
+  }
+
+  // onlyQueued: leave a Boong that is already ringing alone (used by Pause).
+  function stopTimerSounds(onlyQueued = false) {
+    timer.srcs.forEach(({ src, at }) => {
+      if (onlyQueued && wa.ctx && at <= wa.ctx.currentTime) return;
+      try { src.stop(); } catch (e) { /* already stopped */ }
+    });
+    timer.srcs = [];
+    if (!onlyQueued) TIMER_SOUNDS.forEach((n) => { const c = clips[n]; if (c && c.active) { c.active = false; c.el.pause(); } });
+  }
+
+  function toggleTimerPause() {
+    const s = timer.s;
+    if (!s) return;
+    if (!s.paused) {
+      s.pos = Date.now() - s.t0;
+      if (s.pos >= s.total) return tickTimer();
+      s.paused = true;
+      stopTimerSounds(true);
+      s.cues.forEach((c) => { if (c.at > s.pos) c.played = false; });
+    } else {
+      s.paused = false;
+      s.t0 = Date.now() - s.pos;
+    }
+    timerEvent(s.paused ? 'pause' : 'resume');
+    updateTimer();
+  }
+
+  function teardownTimer() {
+    clearInterval(timer.tick);
+    timer.tick = null;
+    timer.s = null;
+    releaseWake();
+    document.body.classList.remove('caller-live');
+  }
+
+  function finishTimer() {
+    const s = timer.s;
+    timer.result = { mode: s.mode, ...s.set };
+    teardownTimer();
+    // The three closing strikes are already queued or ringing; "Done" follows them.
+    const run = timer.run;
+    const over = s.cues[s.cues.length - 1];
+    setTimeout(() => { if (timer.run === run && state.timerView === 'done') playCues(s, Math.max(over.at, Date.now() - s.t0)); }, Math.max(0, over.at - (Date.now() - s.t0)));
+    setTimeout(() => { if (timer.run === run && !timer.s && !caller.s && !caller.prep) stopAudioSession(); }, 6000);
+    state.timerView = 'done';
+    timerEvent('done');
+    view.innerHTML = renderTimer();
+    window.scrollTo(0, 0);
+  }
+
+  function stopTimer(rerender = true) {
+    const live = !!timer.s;
+    if (!live && state.timerView !== 'done') return;
+    timer.run++;
+    stopTimerSounds();
+    if (live) teardownTimer();
+    if (!caller.s && !caller.prep) stopAudioSession();
+    state.timerView = 'setup';
+    if (rerender) { view.innerHTML = renderTimer(); placeWheels(); window.scrollTo(0, 0); }
+  }
+
+  function timerLive() {
+    return `<section class="live is-ready" id="timer-live" aria-label="Round timer">
+      <div class="live-top">
+        <div><p class="live-round" id="timer-round"></p><p class="live-state" id="timer-state" hidden>Paused</p></div>
+        <p class="timer-left" id="timer-left"></p>
+      </div>
+      <div class="live-bar" aria-hidden="true"><span id="timer-bar"></span></div>
+      <div class="live-main">
+        <p class="timer-phase" id="timer-phase" role="status"></p>
+        <p class="timer-clock" id="timer-clock" role="timer" aria-live="off"></p>
+        <p class="live-punches" id="timer-next"></p>
+      </div>
+      <p class="live-hint" id="live-wake" hidden>Keep your screen on - the sound may stop if it locks.</p>
+      <div class="live-actions">
+        <button type="button" class="live-btn primary" id="timer-pause" data-action="timer-pause">${icon('pause', 22, 2)}<span>Pause</span></button>
+        <button type="button" class="live-btn" data-action="timer-stop">${icon('square', 20, 2)}<span>Stop</span></button>
+      </div>
+    </section>`;
+  }
+
+  const secText = (sec) => [sec >= 60 ? `${Math.floor(sec / 60)} min` : '', sec % 60 ? `${sec % 60} s` : ''].filter(Boolean).join(' ');
+
+  function timerNote(set) {
+    const v = set[set.mode];
+    const total = (v.rounds * v.work + (v.rounds - 1) * v.rest) * 1000;
+    return `${plural(v.rounds, TIMER_MODES[set.mode].one)} of ${secText(v.work)} · ${mmss(total)} in total`;
+  }
+
+  function updateTimer() {
+    const s = timer.s;
+    const live = document.getElementById('timer-live');
+    if (!s || !live) return;
+    const el = (id) => document.getElementById(id);
+    const put = (id, text) => { const e = el(id); if (e.textContent !== text) e.textContent = text; };
+    const m = TIMER_MODES[s.mode];
+    const p = s.phases.find((x) => s.pos < x.to) || s.phases[s.phases.length - 1];
+    const left = p.to - s.pos;
+    ['ready', 'work', 'rest'].forEach((t) => live.classList.toggle(`is-${t}`, p.type === t));
+    live.classList.toggle('is-paused', s.paused);
+    const lastOne = p.n === s.set.rounds;
+    put('timer-round', p.type === 'work' ? `${capital(m.one)} ${p.n} / ${s.set.rounds}` : `Next: ${m.one} ${p.n} / ${s.set.rounds}`);
+    put('timer-left', `${mmss(s.total - s.pos)} left`);
+    put('timer-phase', p.type === 'ready' ? 'Get ready' : p.type === 'rest' ? 'Rest' : m.live);
+    put('timer-next', p.type === 'work' ? (lastOne ? 'Last one' : `Then rest ${secText(s.set.rest)}`) : `Then ${m.live.toLowerCase()} ${secText(s.set.work)}`);
+    el('timer-state').hidden = !s.paused;
+    el('timer-bar').style.transform = `scaleX(${Math.min(1, (s.pos - p.from) / (p.to - p.from))})`;
+    const clock = el('timer-clock');
+    const text = mmss(left);
+    if (clock.textContent !== text) {
+      clock.textContent = text;
+      clock.classList.remove('pop');
+      clock.classList.toggle('is-long', text.length > 4); // 10:00 and up
+      if (left <= 3000) { void clock.offsetWidth; clock.classList.add('pop'); }
+    }
+    const btn = el('timer-pause');
+    const label = s.paused ? 'Resume' : 'Pause';
+    if (btn.textContent.trim() !== label) btn.innerHTML = `${icon(s.paused ? 'play' : 'pause', 22, 2)}<span>${label}</span>`;
+  }
+
+  function renderTimer() {
+    if (state.timerView === 'live' && timer.s) return timerLive();
+    if (state.timerView === 'done' && timer.result) return timerDone();
+    const set = timerSettings();
+    const m = TIMER_MODES[set.mode];
+    const v = set[set.mode];
+    const seg = (key, options, value, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${options
+      .map(([x, text]) => `<button type="button" data-action="timer-set" data-key="${key}" data-value="${x}" aria-pressed="${x === value}">${esc(text)}</button>`)
+      .join('')}</div>`;
+    const name = `${capital(m.one)}s`;
+    return `<section class="screen caller-setup">${glow}
+      <header class="hero">
+        <div class="hero-top"><a class="icon-btn ghost" href="#/drills" aria-label="Back to drills">${icon('chevronLeft', 22)}</a><span class="eyebrow"><span class="dot"></span>Practice</span></div>
+        <h1 class="hero-title is-text">Round timer</h1>
+        <p class="hero-sub"><span>Boong - rest. Boong - go again.</span></p>
+      </header>
+      <section class="card caller-card timer-card" aria-label="Timer settings">
+        ${seg('mode', Object.entries(TIMER_MODES).map(([k, x]) => [k, x.label]), set.mode, 'What the timer is for')}
+        <div class="set-row timer-count"><p class="set-label">${name}</p>
+          <div class="stepper" role="group" aria-label="${name}">
+            <button type="button" data-action="timer-set" data-key="rounds" data-value="-1" aria-label="One less"${v.rounds <= 1 ? ' disabled' : ''}>${icon('minus', 20, 2.25)}</button>
+            <span class="stepper-num" aria-live="polite">${v.rounds}</span>
+            <button type="button" data-action="timer-set" data-key="rounds" data-value="1" aria-label="One more"${v.rounds >= TIMER_MAX_ROUNDS ? ' disabled' : ''}>${icon('plus', 20, 2.25)}</button>
+          </div>
+        </div>
+        <div class="set-row timer-count"><p class="set-label">${m.work}</p>
+          <div class="wheels" role="group" aria-label="${m.work}">
+            ${wheelHtml('min', Math.floor(v.work / 60))}<span class="wheel-unit" aria-hidden="true">min</span>
+            ${wheelHtml('sec', v.work % 60)}<span class="wheel-unit" aria-hidden="true">sec</span>
+          </div>
+        </div>
+        <div class="set-row"><p class="set-label">Rest between</p>${seg('rest', TIMER_REST, v.rest, 'Rest between')}</div>
+        <div class="set-row timer-count"><p class="set-label"><span>Count <span class="nowrap">3-2-1</span></span></p>${seg('count', [['on', 'On'], ['off', 'Off']], set.count ? 'on' : 'off', 'Voice counts three, two, one before each Boong')}</div>
+      </section>
+      <div class="caller-start">
+        <button type="button" class="start-btn" data-action="timer-start">${icon('play', 22, 2)}Start</button>
+        <p class="start-note" id="timer-note">${timerNote(set)}</p>
+        <p class="small-print">You get 10 seconds to get into place. Sound on, and keep this screen open.</p>
+      </div>
+    </section>`;
+  }
+
+  function timerDone() {
+    const r = timer.result;
+    const m = TIMER_MODES[r.mode];
+    return `<section class="screen">${glow}
+      <header class="hero">
+        <div class="hero-top"><a class="icon-btn ghost" href="#/drills" aria-label="Back to drills">${icon('chevronLeft', 22)}</a><span class="eyebrow"><span class="dot"></span>Round timer</span></div>
+        <h1 class="hero-title is-text">Done</h1>
+        <p class="hero-sub"><span>Nice work. Breathe out long.</span></p>
+      </header>
+      <section class="card stats done-stats" aria-label="Result">
+        <div class="stat"><span class="stat-num">${r.rounds}</span><span class="stat-label">${capital(m.one)}${r.rounds === 1 ? '' : 's'}</span></div>
+        <div class="stat"><span class="stat-num">${mmss(r.rounds * r.work * 1000)}</span><span class="stat-label">${r.mode === 'plank' ? 'Time held' : 'Work time'}</span></div>
+      </section>
+      <div class="caller-start"><div class="done-actions">
+        <button type="button" class="pill-btn" data-action="timer-start">${icon('rotate', 18)}Go again</button>
+        <button type="button" class="pill-btn" data-action="timer-stop">${icon('timer', 18)}Change times</button>
+      </div></div>
+    </section>`;
+  }
+
+  // Entry card on the Drills tab, above the Combo caller.
+  function timerEntryCard() {
+    return `<a class="card caller-entry tint-stance" href="#/timer">
+      <span class="ce-icon" aria-hidden="true">${icon('timer', 22)}</span>
+      <span class="dh-text"><strong>Round timer</strong><span>Work and rest countdown for stations and planks</span></span>
+      <span class="arrow-btn" aria-hidden="true">${icon('arrowUpRight', 20)}</span>
+    </a>`;
+  }
+
   // ---------- Screens: Words ----------
 
   function allWords() {
@@ -2684,12 +3105,13 @@
     if (/^\/words\/?$/.test(h)) return { name: 'words', tab: 'words' };
     const cl = h.match(/^\/caller\/?(\?debug)?$/);
     if (cl) return { name: 'caller', tab: 'drills', arg: cl[1] ? 'debug' : undefined };
+    if (/^\/timer\/?$/.test(h)) return { name: 'timer', tab: 'drills' };
     const dr = h.match(/^\/drills(?:\/([a-z0-9-]+))?\/?$/);
     if (dr) return { name: 'drills', tab: 'drills', arg: dr[1] };
     return { name: 'home', tab: 'home' };
   }
 
-  const TITLES = { home: 'Home', sessions: 'Sessions', techniques: 'Techniques', pictures: 'Pictures', drills: 'Drills', caller: 'Combo caller', words: 'Words' };
+  const TITLES = { home: 'Home', sessions: 'Sessions', techniques: 'Techniques', pictures: 'Pictures', drills: 'Drills', caller: 'Combo caller', timer: 'Round timer', words: 'Words' };
 
   function render() {
     if (!state.loaded) return;
@@ -2701,6 +3123,8 @@
     currentRoute = key;
     if (caller.s && r.name !== 'caller') stopCaller(false); // leaving the caller stops it
     if (r.name !== 'caller') cancelPrep();
+    if (r.name !== 'timer') stopTimer(false); // leaving the timer stops it
+    if (changed && r.name === 'timer') { state.timerView = 'setup'; loadTimerSounds(); }
     if (changed && r.name === 'caller') state.callerView = 'setup';
     if (r.name === 'caller') {
       if (r.arg === 'debug') state.callerDebug = true;
@@ -2716,6 +3140,7 @@
       else if (r.name === 'words') html = renderWords();
       else if (r.name === 'drills') html = renderDrills(r.arg);
       else if (r.name === 'caller') html = renderCaller();
+      else if (r.name === 'timer') html = renderTimer();
       else html = renderHome();
     } catch (e) {
       console.warn('Render failed', e);
@@ -2734,6 +3159,7 @@
     document.title = `${s ? `Day ${s.day}` : TITLES[r.name] || 'Home'} · Muay Thai Log`;
 
     if (changed) window.scrollTo(0, 0);
+    if (r.name === 'timer') placeWheels();
     if (r.name === 'drills' && r.arg) focusDrill(r.arg);
     if (r.name === 'session') setupScrollSpy();
   }
@@ -2917,6 +3343,16 @@
     } else if (a === 'caller-tick-drill') {
       if (!isDoneToday(el.dataset.id)) toggleDone(el.dataset.id);
       view.innerHTML = renderCaller();
+    } else if (a === 'timer-set') {
+      setTimer(el.dataset.key, el.dataset.value);
+    } else if (a === 'timer-wheel') {
+      turnWheel(el.parentElement, [...el.parentElement.children].indexOf(el));
+    } else if (a === 'timer-start') {
+      startTimer();
+    } else if (a === 'timer-pause') {
+      toggleTimerPause();
+    } else if (a === 'timer-stop') {
+      stopTimer();
     } else if (a === 'drill-filter') {
       state.drillFilter = el.dataset.key;
       view.querySelectorAll('[data-action="drill-filter"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));

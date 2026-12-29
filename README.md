@@ -11,6 +11,7 @@ My training log from Day 1 - Friday 2026-10-09.
 | `goals.md` | Goals and milestones |
 | `drills.md` | Home drills to fix my mistakes |
 | `combos.md` | Basic combos for the Combo caller |
+| `audio/` | Sounds for the Combo caller and Round timer |
 | `images/` | Sketches and photos, named `YYYY-MM-DD-short-name.jpg` |
 | `images/techniques/` | Reference pictures for the Pictures tab |
 | `PROJECT-INSTRUCTIONS.md` | Instructions for Pi Liang (the Project) |
