@@ -1706,14 +1706,11 @@ mark {
 
 /* ---------- Drills ---------- */
 
-.drill-today .dt-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s4);
-}
+/* Dots sit under the number and wrap, so any number of drills fits */
+.drill-today .dt-row { display: grid; gap: var(--s4); }
 
 .dt-num {
+  white-space: nowrap;
   font-size: var(--fs-display);
   font-weight: 800;
   line-height: 1;
@@ -1736,7 +1733,7 @@ mark {
   color: var(--on-dark-2);
 }
 
-.dt-dots { display: flex; gap: 6px; padding-bottom: 6px; }
+.dt-dots { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .dt-dots i {
   width: 12px; height: 12px;

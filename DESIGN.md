@@ -125,7 +125,7 @@ Home drills that fix what the coach corrects, from `drills.md`.
 - Glow header: label "Practice", title **"Home drills"**, subtitle "N active drills · N fixed".
 - **Round timer** card at the very top: mint (Stance tint) card, same shape as the Combo caller card, with a lime timer icon. Opens `#/timer`.
 - **Combo caller** card under it (above Today): lilac (Punches tint) card with an ink circle and lime speaker icon, "Combo caller" + "A voice calls combos while you shadowbox", ↗. Opens `#/caller`. Hidden if there are no combos.
-- **Today** (the near-black card): big "done / active" numeral with "done today", one dot per active drill (lime when ticked), and a short line of encouragement.
+- **Today** (the near-black card): big "done / active" numeral with "done today", one dot per active drill under it (lime when ticked; the dots wrap onto more rows when there are many), and a short line of encouragement.
 - Filter chips: **Active** (default) · Fixed · All, with counts. Empty Fixed view: "No fixed drills yet".
 - One white card per drill:
   - Drill name (small, `--lavender-ink`), then the **Fixes** line as the headline (18/700).
